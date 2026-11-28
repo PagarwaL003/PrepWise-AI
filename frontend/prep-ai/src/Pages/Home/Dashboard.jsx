@@ -57,7 +57,7 @@ const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="contianer mx-auto pt-4 pb-4">
+      <div className="container mx-auto px-4 md:px-6 pt-6 pb-32">
         {isLoading && (
           <div className="flex justify-center pt-24">
             <SpinnerLoader />
@@ -110,7 +110,7 @@ const Dashboard = () => {
         )}
 
         {!isLoading && !loadError && sessions.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-7 pt-1 pb-6 px-4 md:px-0 ml-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
             {sessions?.map((data, index) => (
               <SummaryCard
                 key={data?._id}
@@ -118,11 +118,11 @@ const Dashboard = () => {
                 role={data?.role || ""}
                 topicsToFocus={data?.topicsToFocus || ""}
                 experience={data?.experience || "-"}
-                questions={data?.questions?.length || "-"}
+                questions={data?.questions?.length ?? 0}
                 description={data?.description || ""}
                 lastUpdated={
                   data?.updatedAt
-                    ? moment(data.updatedAt).format("Do MMM YYYY")
+                    ? moment(data.updatedAt).format("D MMM YYYY")
                     : ""
                 }
                 onSelect={() => navigate(`/interview-prep/${data?._id}`)}
