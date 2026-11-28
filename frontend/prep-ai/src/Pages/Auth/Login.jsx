@@ -14,6 +14,14 @@ const Login = ({ setCurrentPage }) => {
 
   const navigate = useNavigate();
   const { updateUser } = useContext(UserContext);
+  const handleSwitchToSignup = () => {
+    if (setCurrentPage) {
+      setCurrentPage("signup");
+      return;
+    }
+
+    navigate("/signup");
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -90,8 +98,9 @@ const Login = ({ setCurrentPage }) => {
         <p className="text-[13px] text-slate-800 mt-3">
           Don't have an account?{" "}
           <button
+            type="button"
             className="font-medium text-primary underline cursor-pointer"
-            onClick={() => setCurrentPage("signup")}
+            onClick={handleSwitchToSignup}
           >
             SignUp
           </button>

@@ -7,6 +7,7 @@ import SignUp from "./Pages/Auth/SignUp.jsx";
 import Dashboard from "./Pages/Home/Dashboard.jsx";
 import Interview from "./Pages/Interview/Interview.jsx";
 import UserProvider from "./context/userContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 function App() {
   return (
@@ -17,8 +18,22 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/interview-prep/:sessionId" element={<Interview />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interview-prep/:sessionId"
+              element={
+                <ProtectedRoute>
+                  <Interview />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </Router>
 

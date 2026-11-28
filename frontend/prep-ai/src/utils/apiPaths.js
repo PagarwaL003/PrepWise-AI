@@ -1,4 +1,10 @@
-export const BASE_URL = "https://prepwise-backend-one.vercel.app";
+// Override with VITE_API_BASE_URL (e.g. in Vercel project env vars) if needed.
+export const BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV
+    ? "http://localhost:3000"
+    : "https://prepwise-backend-one.vercel.app")
+).replace(/\/+$/, "");
 
 export const API_PATHS = {
   AUTH: {

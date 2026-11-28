@@ -5,6 +5,41 @@ const {
 } = require("../utils/prompts");
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+// gemini-2.0-flash-lite has been retired by Google; override with GEMINI_MODEL if needed.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+const parseGeminiJson = (rawText) => {
+  if (!rawText || typeof rawText !== "string") {
+    throw new Error("Empty AI response");
+  }
+
+  const trimmedText = rawText.trim();
+
+  const candidates = [
+    trimmedText,
+    trimmedText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim(),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch (error) {
+      // Try the next candidate.
+    }
+  }
+
+  const arrayMatch = trimmedText.match(/\[[\s\S]*\]/);
+  if (arrayMatch) {
+    return JSON.parse(arrayMatch[0]);
+  }
+
+  const objectMatch = trimmedText.match(/\{[\s\S]*\}/);
+  if (objectMatch) {
+    return JSON.parse(objectMatch[0]);
+  }
+
+  throw new Error("Unable to parse AI JSON response");
+};
 
 /**
  * @desc Generate interview questions and answers using Gemini
@@ -33,19 +68,19 @@ const generateInterviewQuestions = async (req, res) => {
 
     // Call Gemini API
     const response = await ai.models.generateContent({
-      model: "gemini-2.0-flash-lite",
+      model: GEMINI_MODEL,
       contents: prompt,
     });
-    let rawText = response.text;
+    const data = parseGeminiJson(response.text);
 
-    // clean text
-    const cleanedText = rawText
-      .replace(/^```json\s*/, "")
-      .replace(/```$/, "")
-      .trim();
+    if (!Array.isArray(data)) {
+      return res.status(500).json({
+        success: false,
+        message: "AI response must be an array of questions",
+      });
+    }
 
-    const data = JSON.parse(cleanedText);
-    res.status(200).json( data );
+    res.status(200).json(data);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -77,18 +112,10 @@ const generateConceptExplanation = async (req, res) => {
 
     // Call Gemini API
     const response = await ai.models.generateContent({
-      model: "gemini-2.0-flash-lite",
+      model: GEMINI_MODEL,
       contents: prompt,
     });
-    let rawText = response.text;
-
-    // clean text
-    const cleanedText = rawText
-      .replace(/^```json\s*/, "")
-      .replace(/```$/, "")
-      .trim();
-
-    const data = JSON.parse(cleanedText);
+    const data = parseGeminiJson(response.text);
     res.status(200).json(data);
   } catch (error) {
     res.status(500).json({

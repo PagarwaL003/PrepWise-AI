@@ -10,6 +10,13 @@ const createSession = async (req, res) => {
       req.body;
     const userId = req.user._id;
 
+    if (!Array.isArray(questions) || questions.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Questions are required to create a session",
+      });
+    }
+
     // Create session
     const session = await Session.create({
       user: userId,

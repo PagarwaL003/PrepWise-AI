@@ -1,14 +1,8 @@
 const multer = require("multer");
 
-// configuration storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/');
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
-  },
-});
+// Keep uploads in memory: Vercel's serverless filesystem is read-only,
+// so files cannot be written to an uploads/ folder there.
+const storage = multer.memoryStorage();
 
 // file filter
 const fileFilter = (req, file, cb) => {
@@ -20,6 +14,10 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({ storage, fileFilter });
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB
+});
 
-module.exports = {upload};
+module.exports = { upload };

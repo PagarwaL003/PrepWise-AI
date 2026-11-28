@@ -51,6 +51,11 @@ const CreateSessionForm = () => {
 
       const generatedQuestions = aiResponse.data;
 
+      if (!Array.isArray(generatedQuestions) || generatedQuestions.length === 0) {
+        setError("AI could not generate questions. Please try again.");
+        return;
+      }
+
       const response = await axiosInstance.post(API_PATHS.SESSION.CREATE, {
         ...formData,
         questions: generatedQuestions,
