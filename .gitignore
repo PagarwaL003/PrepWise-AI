@@ -7,3 +7,6 @@ npm-debug.log*
 dist/
 frontend/prep-ai/node_modules/
 backend/prep-ai/node_modules/
+
+# Local Claude Code config
+.claude/
